@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # Monitoramento do Backend (FastAPI na porta 8000)
+  - job_name: 'backend-fastapi'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['topic-backend-1:8000']
+        labels:  # ← labels deve estar DENTRO de static_configs
+          application: 'backend-fastapi'
+          environment: 'production'
+
+  # Monitoramento do Frontend (NGINX na porta 80)
+  - job_name: 'frontend-nginx'
+    metrics_path: /nginx-metrics
+    static_configs:
+      - targets: ['topic-frontend-1:80']
+        labels:  # ← labels deve estar DENTRO de static_configs
+          application: 'frontend-nginx'
+          environment: 'production'
+
+  # Monitoramento de containers Docker via cAdvisor
+  - job_name: 'docker-containers'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    metrics_path: /metrics
